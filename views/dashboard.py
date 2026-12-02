@@ -91,7 +91,7 @@ with col2:
     mostrar(charts.price_by_category(filtrado, columna))
 
 # --- Datos -------------------------------------------------------------------------------------------
-with st.expander("Ver los datos filtrados", icon=":material/table:"):
+with st.expander("Ver los datos filtrados"):
     columnas = ["SalePrice", *MODEL_NUMERIC_FEATURES, *MODEL_CATEGORICAL_FEATURES]
     tabla = filtrado[["Id", *columnas]].assign(Neighborhood=filtrado["Neighborhood"].map(NEIGHBORHOOD_NAMES))
     tabla = tabla.rename(columns={"SalePrice": "Precio de venta (USD)", **FEATURE_LABELS})

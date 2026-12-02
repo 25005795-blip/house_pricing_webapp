@@ -1,0 +1,80 @@
+/* Estilos globales de la app (se cargan en app.py). Colores del tema Universidad Galileo:
+   dorado #8A7344 (primario), dorado logo #A48C5C, negro #191919. Los data-testid son los de Streamlit 1.51. */
+
+/* ---------- Menú lateral: más grande y llamativo ---------- */
+[data-testid="stSidebarNavItems"] {
+    padding-top: 0.5rem;
+}
+
+/* Títulos de grupo del menú (Análisis, Predicciones, Cuenta) */
+[data-testid="stNavSectionHeader"] {
+    color: #8A7344;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 1rem 0 0.35rem 0.25rem;
+}
+
+[data-testid="stSidebarNavLink"] {
+    padding: 0.7rem 0.9rem;
+    margin-bottom: 0.3rem;
+    border-radius: 10px;
+    border-left: 4px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+[data-testid="stSidebarNavLink"] span {
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: #191919;
+}
+[data-testid="stSidebarNavLink"] [data-testid="stIconMaterial"] {
+    font-size: 1.5rem;
+    color: #8A7344;
+}
+[data-testid="stSidebarNavLink"]:hover {
+    background-color: rgba(164, 140, 92, 0.16);
+    border-left-color: #A48C5C;
+}
+
+/* Página activa: fondo dorado, texto e ícono blancos (contraste 4.5:1) */
+[data-testid="stSidebarNavLink"][aria-current="page"] {
+    background-color: #8A7344;
+    border-left-color: #191919;
+    box-shadow: 0 2px 6px rgba(25, 25, 25, 0.18);
+}
+[data-testid="stSidebarNavLink"][aria-current="page"] span,
+[data-testid="stSidebarNavLink"][aria-current="page"] [data-testid="stIconMaterial"] {
+    color: #FFFFFF;
+}
+
+/* ---------- Botones verdes "Predecir…": cualquier st.button cuya key empiece con "predecir" ----------
+   Streamlit agrega la clase st-key-<key> al contenedor. Texto blanco sobre #2E7D32: contraste 5.1:1. */
+[class*="st-key-predecir"] button:not(:disabled) {
+    background-color: #2E7D32;
+    border-color: #2E7D32;
+    color: #FFFFFF;
+}
+[class*="st-key-predecir"] button:not(:disabled):hover {
+    background-color: #1B5E20;
+    border-color: #1B5E20;
+    color: #FFFFFF;
+}
+
+/* ---------- Secciones desplegables: triángulo ▶ / ▼ en lugar de la flecha ---------- */
+[data-testid="stExpander"] summary [data-testid="stIconMaterial"] {
+    font-size: 0;            /* oculta la flecha de Material Icons */
+    width: 1.1rem;
+}
+[data-testid="stExpander"] summary [data-testid="stIconMaterial"]::before {
+    content: "▶";
+    font-family: sans-serif;
+    font-size: 0.85rem;
+    color: #8A7344;
+}
+[data-testid="stExpander"] details[open] > summary [data-testid="stIconMaterial"]::before {
+    content: "▼";
+}
+[data-testid="stExpander"] summary p {
+    font-weight: 600;
+}

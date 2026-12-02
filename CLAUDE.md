@@ -1,97 +1,79 @@
 # CLAUDE.md
 
-Web app en **Streamlit** para que el **equipo de negocio** (no técnico) analice los datos de
-entrenamiento del modelo de precios de viviendas y, más adelante, pida predicciones a la API.
-Es el tercer proyecto de la serie; los otros dos viven en carpetas hermanas dentro de `Clase/`.
+Web app **Streamlit** para el **equipo de negocio** (no técnico): analiza los datos de entrenamiento del
+modelo de precios de viviendas (Ames, Iowa) y pide predicciones a la API. Tercer proyecto de la serie en `Clase/`.
 
-- Idioma: código, docstrings, textos de la app, commits y respuestas en **español**.
+- Todo en **español**: código, textos de la app, commits y respuestas.
 - Remoto: https://github.com/25005795-blip/house_pricing_webapp.git (rama `main`).
-  Creado el 2026-12-01 con la estructura inicial.
 
-## Flujo de trabajo con git (preferencias del usuario)
+## Estado (al 2026-12-01)
 
-- El usuario es nuevo en git. Claude hace commit + push solo cuando se le pide.
-- Cada página o funcionalidad nueva va en una rama `feature/<nombre>` creada desde `main`; el
-  merge a `main` se hace con un PR que el usuario revisa.
-- No hay `gh` CLI: el push va por HTTPS con credenciales guardadas y los PR los abre el usuario
-  desde el enlace `.../pull/new/<rama>`. Claude le entrega título y descripción listos para pegar.
+- `main`: estructura inicial + Dashboard (merge directo por pedido del usuario, commit `c725f70`).
+- `feature/predicciones` (push hecho, **PR a `main` pendiente** de que el usuario lo abra y revise):
+  tema Galileo, menú por secciones, Predecir Precio Una Casa y Predecir Varias Casas.
+- Pendiente: página Usuario (por definir con el usuario). Idea posible: cargar casas desde un CSV.
+
+## Git (preferencias del usuario)
+
+- Usuario nuevo en git. Commit + push **solo cuando lo pide**. Cada funcionalidad en `feature/<nombre>` desde `main`.
+- Sin `gh` CLI: push por HTTPS; el usuario abre el PR en `.../pull/new/<rama>` y Claude le da título y descripción.
 - Commits con la línea `Co-Authored-By` que indique el sistema.
 
 ## Proyectos hermanos
 
-```
-Clase/
-├── House_pricing/          # entrenamiento (cookiecutter data science), MLflow local
-├── House_pricing_api/      # API FastAPI que sirve el modelo champion
-└── House_pricing_webapp/   # esta app
-```
+- `../House_pricing`: datos (`data/raw/train.csv` 1,460×81, `SalePrice` en USD; códigos en
+  `data/raw/data_description.txt`) y modelo. Champion v4 GradientBoosting (RMSE val ≈ 26,425).
+  El modelo usa **31 variables** = `MODEL_FEATURES` de `pipeline_config.yaml` (30) + `YrSold`;
+  copiadas a mano en `core/labels.py` (actualizar si cambia el modelo).
+- `../House_pricing_api` (FastAPI): **corre en `http://127.0.0.1:8000`** (default de `API_URL`). Se levanta con el
+  conda env `env_house_pricing` (ver su CLAUDE.md). Endpoints usados: `GET /health`, `POST /predict_one_row`
+  (→ `prediction`, `requested_at` UTC, `model_*`), `POST /predict_multiple_rows` (→ `predictions: [{id uuid,
+  prediction, requested_at}]` en el orden enviado). Opcionales con `null`: GarageYrBlt, MasVnrArea, LotFrontage,
+  BsmtQual, GarageFinish, FireplaceQu, GarageType, BsmtFinType1 (= "no tiene").
 
-### House_pricing (datos y modelo)
-- Dataset Kaggle "House Prices" (Ames, Iowa). `data/raw/train.csv`: 1,460 filas × 81 columnas
-  (`Id`, 79 variables, `SalePrice` objetivo en USD). `data/raw/test.csv` igual sin `SalePrice`.
-  Diccionario de columnas y códigos: `data/raw/data_description.txt`.
-- Columnas que usa el modelo (31): `pipeline_config.yaml` → `MODEL_FEATURES` + `YrSold`.
-  Numéricas: GrLivArea, GarageArea, TotalBsmtSF, 1stFlrSF, YearBuilt, YearRemodAdd, GarageYrBlt,
-  MasVnrArea, BsmtFinSF1, LotFrontage, OverallQual, GarageCars, FullBath, TotRmsAbvGrd, MSSubClass,
-  Fireplaces, OverallCond, HalfBath, BedroomAbvGr, BsmtFullBath, YrSold. Categóricas: Neighborhood,
-  ExterQual, BsmtQual, KitchenQual, GarageFinish, FireplaceQu, Foundation, GarageType,
-  BsmtFinType1, HeatingQC. Buen punto de partida para el dashboard (son las que el modelo considera relevantes).
-- `reports/model_results.json`: resultados de entrenamiento (`models` con Ridge, Lasso, ElasticNet,
-  RandomForest, GradientBoosting, MLP; `train_target`, `y_val`, `thresholds`, `n_folds`=10).
-  Útil si el dashboard muestra desempeño de modelos.
-- Champion actual: v4 GradientBoosting (RMSE val ≈ 26,425). Predice `log1p(SalePrice)`; la API ya devuelve USD.
+## Comandos
 
-### House_pricing_api (para la página Predicciones)
-- Se levanta con el conda env `env_house_pricing` (ver su CLAUDE.md); por defecto en `http://127.0.0.1:8000`.
-- Endpoints: `GET /health`, `GET /model`, `POST /predict`, `POST /predict/batch`,
-  `POST /predict_one_row` (una fila cruda con todas las columnas → `prediction`, `requested_at`),
-  `POST /predict_multiple_rows` (arreglo de filas → `predictions: [{id, prediction, requested_at}]`).
-  `/predict_multiple_rows` estaba en la rama `feature/predict-multiple-rows` de la API, pendiente de PR a `main`.
-- En las filas crudas, `1stFlrSF`, `2ndFlrSF` y `3SsnPorch` van con esos nombres; NaN → `null`.
-- Cliente ya preparado: `services/api_client.py` (`health()`, `predict_multiple_rows()`).
-
-## Entorno y comandos
-
-Se usa el **Python base de Anaconda** (3.13): ya trae streamlit 1.51, plotly 6.3, pandas 2.3,
-requests y python-dotenv. No usar `env_house_pricing` aquí: no tiene streamlit (y la app no necesita mlflow).
+Python base de Anaconda (3.13: streamlit 1.51, plotly 6.3, pandas 2.3). **No** usar `env_house_pricing` aquí.
+Ejecutar desde la raíz de esta carpeta.
 
 ```bash
 P=/c/Users/MO/anaconda3/python.exe
 $P -m streamlit run app.py      # http://localhost:8501 (runOnSave activo)
-$P -m pytest -q                 # 3 pruebas de humo con streamlit.testing.AppTest
+$P -m pytest -q                 # 38 pruebas (AppTest); las de predicción usan una API falsa
 ```
-
-Ejecutar siempre desde la raíz de esta carpeta (los imports `core.`, `services.` dependen de eso).
 
 ## Arquitectura
 
-- `app.py`: `st.set_page_config(layout="wide")` + `st.navigation(..., position="sidebar")` con
-  `st.Page` por cada archivo de `views/`. Para agregar una página: crear `views/<x>.py` y añadirla a la lista.
-- `views/`: una página por archivo, código a nivel de módulo (así funciona `st.Page`).
-  - `dashboard.py`: **en desarrollo**. Hoy solo 3 métricas (viviendas, precio mediano, vecindarios) + aviso.
-  - `predicciones.py`, `usuario.py`: placeholders (por decisión del usuario se trabajan después).
-- `components/`: gráficos/widgets reutilizables (vacío).
-- `services/data.py`: `load_train_data()` con `@st.cache_data`.
-- `core/config.py`: `Settings` (dataclass) desde env/.env: `DATA_PATH` (default ruta absoluta a
-  `../House_pricing/data/raw/train.csv`), `API_URL`. Vacías = default. Mismo patrón que la API.
-- `.streamlit/config.toml`: tema claro con los colores del logo de Universidad Galileo (dorado y negro),
-  sin telemetría. Primario `#8A7344` (dorado oscurecido para contraste 4.5:1 en texto/botones); los gráficos
-  usan el dorado exacto del logo `#A48C5C` y gris carbón `#4A4A4A` para valores negativos (`components/charts.py`).
-- `assets/`: imágenes/logos (vacío).
+- `app.py`: carga `assets/estilos.css` + `st.navigation` con secciones Análisis (Dashboard) / Predicciones
+  (Predecir Precio Una Casa → `views/predicciones.py`, Predecir Varias Casas → `views/predecir_varias.py`) /
+  Cuenta (Usuario, placeholder). Página nueva: `views/<x>.py` + agregarla aquí.
+- **Dashboard** (`views/dashboard.py`): filtros en sidebar (`components/filters.py`), 4 KPIs (`kpis.py`),
+  gráficos plotly (`charts.py`), tabla filtrada con descarga CSV.
+- **Una casa**: formulario de 31 variables en 7 `st.expander` (`components/house_form.py`: rangos, opciones,
+  `VALORES_INICIALES` = casa típica, `build_payload()` aplica "no tiene" sótano/garaje/chimenea, `validate()`
+  coherencia) → botón verde "Predecir" → modal `st.dialog` con precio y fecha legible (`core/formato.py`).
+- **Varias casas** (`components/house_table.py`): filas = variables, columnas = casas. "Casa N" con botón −,
+  botón + junto a la última (máx. 8), fila "Predecir" con casillas → botón verde "Predecir n casas" abajo a la
+  derecha → modal con "Casa N" (posición en la tabla, no el uuid), precio y fecha, separados por `st.divider`.
+- `components/prediccion_ui.py`: `api_disponible()` (cache 15 s), `aviso_api()`, `llamar_api()` (errores).
+- `core/labels.py`: nombres en español de variables y códigos. `core/config.py`: `DATA_PATH`, `API_URL` desde .env.
+- Tema (`.streamlit/config.toml`): colores del logo Universidad Galileo. Primario `#8A7344` (dorado oscurecido
+  para contraste 4.5:1), gráficos `#A48C5C` (dorado del logo), negativos `#4A4A4A`, texto `#191919`.
+
+## Reglas y decisiones del usuario
+
+- Inputs: **dropdown** para categóricas y discretas con leyenda; **slider** para continuas y conteos (en la
+  tabla de varias casas, `number_input` con mín/máx). `YrSold` se pide como variable 31.
+- Secciones desplegables con triángulo ▶/▼; botón "Predecir" verde; resultados en modal con fecha legible.
 
 ## Gotchas
 
-- La carpeta de páginas se llama `views/` y **no** `pages/`: Streamlit trata `pages/` como app
-  multipágina automática y choca con `st.navigation`.
-- `.gitignore` excluye `*.csv` y `data/`: los datos se leen de `House_pricing`, no se copian.
-- `AppTest.from_file` se ejecuta con rutas relativas a la raíz; correr pytest desde aquí.
-
-## Siguientes pasos (Dashboard)
-
-Audiencia de negocio: priorizar mensajes claros (KPIs, tendencias, comparaciones) sobre detalle técnico.
-Ideas a validar con el usuario antes de construir:
-- Filtros en el sidebar (vecindario, rango de años de construcción, calidad general).
-- KPIs: precio mediano/promedio, precio por pie², número de ventas.
-- Distribución de `SalePrice`; precio por vecindario; precio vs `OverallQual` y vs `GrLivArea`;
-  evolución por año de venta (`YrSold`, `MoSold`); importancia/relación de las 31 features del modelo.
-- Gráficos con plotly (ya instalado); poner componentes reutilizables en `components/`.
+- Páginas en `views/`, **no** `pages/` (Streamlit lo trata como multipágina automática y choca con `st.navigation`).
+- `.gitignore` excluye `*.csv` y `data/`: los datos se leen de `House_pricing`.
+- `estilos.css` usa `data-testid` de Streamlit 1.51 (`stSidebarNavLink` + `aria-current="page"`, `stExpander`).
+  Los `st.expander` **sin** `icon=` (si no, el CSS vuelve triángulo ese ícono). Botones verdes: toda key que
+  empiece con `predecir` (`[class*="st-key-predecir"]`).
+- Varias casas **no** usa `st.data_editor`: tipa por columna y cada casa mezcla números y categorías. Ids estables
+  en `casas_ids` (keys `casa<id>_<variable>`); se muestran numeradas por posición.
+- `AppTest`: `selectbox.set_value(None)` vacía el selector; para «No tiene» usar `select_index(0)`.
+- `MSSubClass` 150 no aparece en train.csv: excluido del dropdown.

@@ -82,5 +82,20 @@ CATEGORY_LABELS = {
     },
 }
 
+# Variables discretas con leyenda (código → significado), para los selectores de Predicciones.
+SCALE_1_10 = {
+    10: "Muy excelente", 9: "Excelente", 8: "Muy buena", 7: "Buena", 6: "Por encima del promedio",
+    5: "Promedio", 4: "Por debajo del promedio", 3: "Regular", 2: "Mala", 1: "Muy mala",
+}
+MSSUBCLASS_LABELS = {
+    20: "1 piso, 1946 o posterior", 30: "1 piso, 1945 o anterior", 40: "1 piso con ático terminado",
+    45: "1½ pisos, segundo piso sin terminar", 50: "1½ pisos, terminado", 60: "2 pisos, 1946 o posterior",
+    70: "2 pisos, 1945 o anterior", 75: "2½ pisos", 80: "Varios niveles (split)",
+    85: "Entrada a medio nivel (split foyer)", 90: "Dúplex",
+    120: "1 piso en condominio, 1946 o posterior", 150: "1½ pisos en condominio",
+    160: "2 pisos en condominio, 1946 o posterior", 180: "Condominio de varios niveles",
+    190: "Convertida para 2 familias",
+}
+
 # En estas columnas un vacío significa que la vivienda no tiene ese elemento (no es un dato perdido).
 MISSING_LABEL = "No tiene"

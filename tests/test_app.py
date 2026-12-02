@@ -10,7 +10,7 @@ def test_app_arranca_en_dashboard():
     assert at.title[0].value == "Dashboard"
 
 
-@pytest.mark.parametrize("page, title", [("views/predicciones.py", "Predicciones"), ("views/usuario.py", "Usuario")])
+@pytest.mark.parametrize("page, title", [("views/usuario.py", "Usuario")])
 def test_paginas_pendientes(page, title):
     at = AppTest.from_file(page, default_timeout=30).run()
     assert not at.exception

@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Configuración local y secretos
+.env
+.streamlit/secrets.toml
+
+# Datos: se leen de ../House_pricing, no se versionan aquí
+data/
+*.csv
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

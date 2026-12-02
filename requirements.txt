@@ -1,0 +1,7 @@
+# Versiones del Python base de Anaconda con las que se desarrolló (Python 3.13)
+streamlit>=1.51
+pandas>=2.3
+plotly>=6.3
+requests>=2.32
+python-dotenv>=1.0
+pytest>=8.0

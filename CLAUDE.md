@@ -74,7 +74,9 @@ Ejecutar siempre desde la raíz de esta carpeta (los imports `core.`, `services.
 - `services/data.py`: `load_train_data()` con `@st.cache_data`.
 - `core/config.py`: `Settings` (dataclass) desde env/.env: `DATA_PATH` (default ruta absoluta a
   `../House_pricing/data/raw/train.csv`), `API_URL`. Vacías = default. Mismo patrón que la API.
-- `.streamlit/config.toml`: tema claro, color primario `#2E6F9E`, sin telemetría.
+- `.streamlit/config.toml`: tema claro con los colores del logo de Universidad Galileo (dorado y negro),
+  sin telemetría. Primario `#8A7344` (dorado oscurecido para contraste 4.5:1 en texto/botones); los gráficos
+  usan el dorado exacto del logo `#A48C5C` y gris carbón `#4A4A4A` para valores negativos (`components/charts.py`).
 - `assets/`: imágenes/logos (vacío).
 
 ## Gotchas

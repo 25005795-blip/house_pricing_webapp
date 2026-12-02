@@ -4,6 +4,12 @@ runOnSave = true
 [browser]
 gatherUsageStats = false
 
+# Colores del logo de Universidad Galileo: dorado (#A48C5C) y negro (#191919).
+# El primario es un dorado un poco más oscuro para que botones y textos cumplan contraste 4.5:1;
+# los gráficos usan el dorado exacto del logo (components/charts.py).
 [theme]
 base = "light"
-primaryColor = "#2E6F9E"
+primaryColor = "#8A7344"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F6F2EA"
+textColor = "#191919"
